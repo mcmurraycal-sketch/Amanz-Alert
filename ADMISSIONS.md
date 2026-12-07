@@ -1,5 +1,7 @@
 # Amanz' Alert — Admissions Evidence Tracker
 
+> **Status, 2026-12-07: archived.** Amanz' Alert is no longer part of my college applications. It's now a money-making and learning project. This document is kept as a historical log of the build. The feature freeze below was an admissions-era rule ("stop building, collect evidence") and no longer applies. The new rule: build only what helps get and keep the first real users.
+
 Private document. Not deployed. Updated continuously through the build → launch → growth phases.
 
 Purpose: capture the raw material that will fuel Common App essays, supplementals, activity descriptions, and interview talking points for the 2027 cycle (Harvard, Yale, Penn/Wharton, Princeton, Dartmouth, Brown).
