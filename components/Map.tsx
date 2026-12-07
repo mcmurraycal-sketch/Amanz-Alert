@@ -385,7 +385,7 @@ function buildPopupContent(
   share.textContent = "Share on WhatsApp";
   root.appendChild(share);
 
-  const routing = routeComplaint(authorities, r.municipality);
+  const routing = routeComplaint(authorities, r);
   const message = buildComplaintMessage(r, routing);
   const preferred = getPreferredProvider() ?? "default";
 

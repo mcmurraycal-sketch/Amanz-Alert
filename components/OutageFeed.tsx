@@ -241,7 +241,7 @@ function FeedCard({
     municipality: r.municipality,
     severity: r.severity,
   });
-  const routing = routeComplaint(authorities, r.municipality);
+  const routing = routeComplaint(authorities, r);
 
   const complaintLabel =
     r.complaint_count === 1

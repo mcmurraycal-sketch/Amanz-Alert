@@ -42,12 +42,16 @@ export function buildComplaintMessage(
 
   const subject = `Water outage complaint — ${where} (${reportedDate})`;
 
+  const recipientNote = routing?.hasMunicipalMatch
+    ? "Please confirm the recipient list in your email client before sending."
+    : "We couldn't match this location to a municipality in our directory, so it is addressed to the water department that oversees the area instead. If you know your municipality's customer-care email address, add it before sending.";
+
   const routedHeader =
     routing && (routing.to.length > 0 || routing.cc.length > 0)
       ? `This complaint has been pre-addressed to:
 ${routing.labels.map((l) => `  • ${l}`).join("\n")}
 
-Please confirm the recipient list in your email client before sending. If your local municipality is not on the list above, add their customer-care address yourself.`
+${recipientNote}`
       : `We do not yet have a verified email address for the municipality this outage falls under. Please look up your local municipality's customer-care address on gov.za before sending. Recommended additional CCs:
   • Your provincial Department of Water and Sanitation office
   • Your ward councillor

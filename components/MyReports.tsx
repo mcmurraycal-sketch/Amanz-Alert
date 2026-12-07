@@ -162,7 +162,7 @@ function MyReportCard({
     municipality: r.municipality,
     severity: r.severity,
   });
-  const routing = routeComplaint(authorities, r.municipality);
+  const routing = routeComplaint(authorities, r);
 
   const [stillOutClicked, setStillOutClicked] = useState(false);
   const [resolvedClicked, setResolvedClicked] = useState(false);

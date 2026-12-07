@@ -149,7 +149,11 @@ export default function ReportForm() {
       severity,
     });
 
-    const routing = routeComplaint(authorities, label?.municipality || null);
+    const routing = routeComplaint(authorities, {
+      municipality: label?.municipality,
+      province: label?.province,
+      suburb: label?.suburb,
+    });
     const complaintReport =
       submittedReportId && activeCoords
         ? {
