@@ -6,6 +6,23 @@ Purpose: capture the raw material that will fuel Common App essays, supplemental
 
 ---
 
+## Mission & operating principles
+
+**Mission (permanent):** *Amanz' Alert is citizen-built accountability infrastructure for South Africa's water. It turns individual outages into a permanent, public record of where water fails, for how long, and who was told, so that residents, journalists, and oversight bodies can hold the responsible institution to account.*
+
+Short form (the `/about` page hero): *"South Africa's public record of water outages — and who has to answer for them."* It is accountability infrastructure, not "a map". The map is one view of the record.
+
+**Feature freeze — decided 2026-12-07.** The product is ahead of the evidence. From here, no new user-facing features. What's still allowed:
+- Bug fixes and data-quality fixes (wrong routing, bad geocoding, broken flows)
+- Copy, translation review, and verification work (more authorities, native-speaker checks)
+- Measurement (the private `/admin/metrics` dashboard and loop tracking)
+
+One pre-approved exception: **Watch My Area** (save an area, get alerted), and only once there are regular users to receive the alerts.
+
+**Why:** what's missing isn't code, it's proof that the system changes anything. The core metric is **documented accountability loops** (complaint sent → reply or silence → outcome recorded), not user counts. Loops are slow, specific, and hard to fake; user counts are none of those.
+
+---
+
 ## The story arc (working draft)
 
 **Hook:** *In Makhanda, the taps stopped working again last Tuesday — and no one knew when they'd come back. So I built a map.*
@@ -28,6 +45,7 @@ Update weekly once launched.
 |------------|------------------------------|-------------------|----------------|------------------------|-------|
 | 2026-05-30 | 1 (me)                       | 1                 | 1              | 1 (Makhanda)           | MVP shipped end-to-end on localhost. First report submitted, appeared on map via realtime in ~1 second. Stack: Next.js PWA + Supabase + MapLibre. |
 | 2026-06-10 | —                            | —                 | —              | **239 authorities routable** (187 municipalities + 41 districts + 9 provincial DWS + national + Public Protector) | Complaint routing went live for every metro and the vast majority of SA locals. WC, FS, Gauteng at 100% municipal coverage. |
+| 2026-12-07 | 3 (one is likely my own test device) | 8 | 0 | 4 places across 4 provinces | Back after prelims + matric finals; six months with zero promotion. Strangers found it anyway: Mkhambathini, KZN (June) and a reporter in Prince Alfred Hamlet, Witzenberg, WC who filed 3 reports Aug–Oct (last one tagged theft/vandalism). 0 accountability loops logged yet. Private metrics dashboard shipped. |
 
 ---
 
@@ -69,6 +87,12 @@ The point of the day wasn't the count — it was the *infrastructure*. The direc
 
 **2026-06-18** — Official-notice ingestion: built the pipeline to pull *municipal* notices (not just community reports) into the platform, starting with Johannesburg Water. The interesting part is *why it's hard*: JHB Water — the most systematic publisher in the country — posts its daily interruption notices as **scanned photographs**, with the actual content (which suburbs, what times) locked inside the image where no ordinary scraper can read it. So the design became "automate where the data exists, human-curate where it doesn't": a scheduled job fetches each day's notice image, a vision model reads the picture into structured rows, and those land in a new `official_notices` table separate from crowd reports. Built the table, the ingestion function, and the dedupe logic; **deferred switching it on** because the vision step is a metered paid service and activating it means committing to a small recurring bill — a deliberate "don't spend before launch" call. In the interim the same table is populated by hand. The framing that came out of it is the cleanest articulation of the whole product yet: **Amanz' Alert ingests what municipalities publish and crowd-sources what they don't.** *(Write your own honest line about the moment you realised even the country's best-publishing water utility hides its data inside pictures — what that says about how hard SA's water information actually is to access.)*
 
+**2026-12-07** — Back after prelims and matric finals. The codebase had been untouched for almost six months (last commit 18 June). Coming back produced the most useful data point of the year: **the system kept running without me.** The hourly job that expires stale reports had run 4,400+ times with zero failures, the site stayed up, and with no promotion at all, strangers kept using it. Someone in Prince Alfred Hamlet, a small town in the Witzenberg municipality in the Western Cape, filed three reports between August and October, the last one tagging the cause as theft/vandalism. Someone in Mkhambathini, KwaZulu-Natal, filed one in June. I've never met either of them.
+
+Then I did the work I'd been putting off: the "stop building, start counting" work. Wrote the permanent mission statement and declared a feature freeze (top of this doc). Re-framed the `/about` page from "civic water reliability platform" to *"South Africa's public record of water outages — and who has to answer for them."* Built a private metrics dashboard around the number that actually matters, **accountability loops** (complaint sent, institution replies or doesn't, outcome documented), plus a private, hand-curated `accountability_loops` table to record them. Made the metrics honest by construction: my own test devices are excluded from the user count, and loop records never leave the database (the dashboard only ever receives totals).
+
+The first honest measurement immediately found a real bug. Complaint routing matched municipalities with loose text matching, so a complaint from Petervale, a Johannesburg suburb, would have matched the short alias "PE" (Port Elizabeth) and been addressed to Nelson Mandela Bay, the wrong municipality in the wrong province. No complaint had actually been misrouted (none had been sent yet), but the same check showed Mkhambathini wasn't in the authority directory at all. Measuring the system was the first thing that showed me where it was quietly wrong. *(Write your own line: what did it feel like to find out strangers had used it while you weren't looking? And what does it mean that the first real measurement found a bug?)*
+
 ---
 
 ## Press, partnerships, recognition
@@ -93,6 +117,8 @@ Architectural choices that read well when you can explain *why*:
 - **Cluster reliability as a visible epistemic primitive.** A single anonymous report is weak evidence; sixteen reports clustered within 500m is strong evidence. Rather than hiding that distinction behind moderation or "trusted reporter" badges, we surface the cluster count directly on every pin. The reader does the epistemics, not the platform. This is also why the system encourages adjacent reports rather than de-duplicating them.
 - **Four official languages from day one.** English, isiXhosa, Afrikaans, isiZulu. Together these cover an estimated 80%+ of South Africa's home-language speakers. Each of the four can be set as a persistent preference (localStorage), and every translatable surface falls back gracefully to English if a key is missing. This is *not* a "we'll get to it" afterthought — the i18n layer was designed in from the second build session. Important: I verified the isiXhosa as a native speaker; the Afrikaans and isiZulu have NOT yet been reviewed by native speakers and are marked as such in the codebase. That distinction matters for honesty.
 - **Province → municipality → suburb hierarchy in the data.** Every report carries all three levels of South Africa's administrative geography. The `/stats` page surfaces this as a drilldown. The schema is shaped this way because *accountability* operates at the same hierarchy: a province-level reliability ranking lets the press pressure the DWS; municipal-level data lets a journalist file an investigation; suburb-level data lets a resident speak to their ward councillor. The product mirrors the politics.
+- **Accountability loops, not user counts, as the core metric.** A loop is one complaint followed end to end: sent → reply or silence → outcome documented, with evidence. A documented non-response counts as a closed loop, because silence from an institution *is* the finding. User counts are easy to inflate and say nothing about whether anything changed; loops are slow, specific, and hard to fake. The private dashboard leads with loops for that reason.
+- **Honest metrics by construction.** My own test devices are registered in an `internal_fingerprints` table and excluded from headline numbers automatically, so the dashboard can't quietly overclaim. Loop records sit in a table with no public access at all, and the dashboard is fed by a single aggregate-only database function, so even the internal page never sees complaint text or evidence links, only totals.
 
 ---
 
@@ -146,7 +172,14 @@ Anchor stories to have ready:
 - [x] **Four-language UI infrastructure** (EN, XH, AF, ZU) — done; AF + ZU await native review
 - [x] **Civic-action layer** (one-tap routed formal complaint) — done
 - [x] **Public reliability scoreboard with province → municipality → suburb drilldown** — done
-- [ ] Get 10 real users from outside St Andrew's. *(Single highest-leverage next step.)*
+- [x] **Mission statement + feature freeze + `/about` reframe** — done 2026-12-07 (top of this doc)
+- [x] **Private metrics dashboard** (`/admin/metrics`) + accountability-loop tracking — done 2026-12-07
+- [ ] **Loop #1.** On the next outage, file a real complaint through the app, then log it in `accountability_loops` with evidence. No reply after 14 days still counts. *(Single highest-leverage next step.)*
+- [ ] **Fix complaint routing** before any promotion push. Loose text matching sends Petervale (JHB) to Nelson Mandela Bay via the alias "PE"; 26 aliases of ≤3 letters carry the same risk. Add a province-level fallback so an unmatched municipality still reaches the provincial DWS.
+- [ ] **Fill authority gaps** — e.g. Mkhambathini (KZN) is missing; 30 KZN local municipalities verified so far.
+- [ ] Add `ADMIN_TOKEN` in Vercel so `/admin/metrics?key=…` works on the live site (the value is in `.env.local`).
+- [ ] Register my own test devices in `internal_fingerprints` (open `/admin/metrics` on each device → copy the one-line SQL).
+- [ ] Get 10 real users from outside St Andrew's.
 - [ ] **Verify isiZulu and Afrikaans translations** with native speakers (Rhodes is multilingual — easy ask).
 - [x] **Verify municipal complaint addresses** in the `authorities` table — done 2026-06-10. 239 verified entries: 187 local municipalities, 41 districts, 9 provincial DWS, national DWS, Public Protector. WC, FS, and Gauteng at 100% coverage. *"I personally verified the customer-care intake addresses of 239 South African water authorities — every metro, all 9 provincial Department of Water and Sanitation offices, and the majority of locals across all 9 provinces — so Amanz' Alert's complaint pipeline actually delivers to the right inbox."*
 - [ ] Get a Grocott's Mail mention (Grahamstown local paper — easy first press hit).
@@ -236,7 +269,8 @@ Curated, polished one-liners that are factually accurate today. Edit lightly int
 - *"A single anonymous report is weak evidence; sixteen reports clustered within 500m is strong evidence. The platform surfaces that distinction directly on every pin — the reader does the epistemics, not the algorithm."*
 - *"The product mirrors the politics: province-level rankings let the press pressure the Department of Water and Sanitation; municipal-level data lets a journalist file an investigation; suburb-level data lets a resident speak to their ward councillor."*
 - *"Storing all timestamps in UTC, routing complaints by typed authority, computing duration prediction from historical medians — these aren't features. They're the difference between a project and infrastructure."*
-- *"I personally verified the customer-care intake addresses of 239 South African water authorities — every metro, all 9 provincial Department of Water and Sanitation offices, and the majority of locals across every province — so a complaint sent through Amanz' Alert actually arrives at the right inbox."*
+- *"I personally verified the customer-care intake addresses of 239 South African water authorities — every metro, all 9 provincial Department of Water and Sanitation offices, and the majority of locals across every province — so a complaint sent through Amanz' Alert actually arrives at the right inbox."* *(⚠️ Not fully true until the 2026-12-07 routing fix lands. The addresses are verified, but loose name-matching can pick the wrong one. Don't use this sentence until then.)*
 - *"Three provinces — Western Cape, Free State, Gauteng — have 100% municipal coverage in the routing directory. The remaining six have every metro plus the highest-population locals. National Department of Water and Sanitation, all 9 of its provincial offices, and the Public Protector are CC'd on every complaint by default."*
 - *"The two municipalities I couldn't verify — Makana and Blue Crane Route — I flagged in the verification log as phone-only rather than guess at their email format, because the credibility of a routing system is one bad address away from collapse."*
 - *"Amanz' Alert ingests what municipalities publish and crowd-sources what they don't — because even Johannesburg Water, the country's most systematic publisher, still hides its daily notices inside scanned images that no ordinary scraper can read."*
+- *"I don't measure Amanz' Alert by how many people open it. I measure it by accountability loops: a complaint followed all the way through to a reply, a fix, or a documented silence. A municipality that never answers is still a finding."*

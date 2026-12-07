@@ -142,7 +142,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
     "reliability.single": "Single report · confirm with neighbours below",
     "about.title": "About Amanz' Alert",
     "about.tagline":
-      "South Africa's first civic water reliability platform.",
+      "South Africa's public record of water outages — and who has to answer for them.",
     "about.intro_1":
       "Water outages are not the story of one tap, one suburb, or one day. They are a national infrastructure failure that costs the country billions every year and steals time, health, and dignity from millions of residents. There has never been a public, real-time record of where the water is — and where it isn't.",
     "about.intro_2": "Amanz' Alert changes that.",
@@ -304,7 +304,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
       "Ingxelo enye · qinisekisa nabamelwane apha ngezantsi",
     "about.title": "Malunga ne-Amanz' Alert",
     "about.tagline":
-      "Iqonga lokuqala loluntu lokuthembeka kwamanzi eMzantsi Afrika.",
+      "Irekhodi yoluntu yokungabikho kwamanzi eMzantsi Afrika — nabani ekufuneka aphendule ngako.",
     "about.intro_1":
       "Ukungabikho kwamanzi asilibali leli pompi linye, lokishi inye, okanye usuku olunye. Yintswelo yezinto eziphathelele kwizwe lonke ekhuthaza izigidigidi minyaka le, ize ithathe ixesha, impilo, nesidima kwizigidi zabahlali. Akukho rekhodi yoluntu yexesha lokwenyani malunga nokuthi amanzi akhona phi — naphi angekho.",
     "about.intro_2": "I-Amanz' Alert iyiguqula loo nto.",
@@ -464,7 +464,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
       "Enkele verslag · bevestig met bure hieronder",
     "about.title": "Oor Amanz' Alert",
     "about.tagline":
-      "Suid-Afrika se eerste burgerlike water-betroubaarheidsplatform.",
+      "Suid-Afrika se openbare rekord van wateronderbrekings — en wie daarvoor verantwoording moet doen.",
     "about.intro_1":
       "Wateronderbrekings is nie die verhaal van een kraan, een voorstad, of een dag nie. Dit is 'n nasionale infrastruktuurmislukking wat die land miljarde rand per jaar kos en tyd, gesondheid, en waardigheid van miljoene inwoners ontneem. Daar was nog nooit 'n openbare, regstreekse rekord van waar die water is — en waar dit nie is nie.",
     "about.intro_2": "Amanz' Alert verander dit.",
@@ -626,7 +626,7 @@ const TRANSLATIONS: Record<Lang, Record<string, string>> = {
       "Umbiko owodwa · qinisekisa nabakhelwane ngezansi",
     "about.title": "Mayelana ne-Amanz' Alert",
     "about.tagline":
-      "Inkundla yokuqala yomphakathi yokwethembeka kwamanzi eNingizimu Afrika.",
+      "Irekhodi yomphakathi yokungabikho kwamanzi eNingizimu Afrika — nokuthi ubani okufanele aphendule ngakho.",
     "about.intro_1":
       "Ukungabikho kwamanzi akukho mayelana nepayipi elilodwa, ilokishi elilodwa, noma usuku olulodwa. Kuwukwehluleka kwengqalasizinda kazwelonke okubiza izwe izigidi minyaka yonke futhi kuthatha isikhathi, impilo, nesithunzi kwizigidi zezakhamizi. Akukaze kube khona irekhodi yomphakathi yesikhathi sangempela yokuthi amanzi akuphi — nokuthi akekho kuphi.",
     "about.intro_2": "I-Amanz' Alert iyakushintsha lokho.",
