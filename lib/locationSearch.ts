@@ -1,5 +1,5 @@
 import type { Coords } from "./geo";
-import type { GeoLabel } from "./geocode";
+import { labelFromFeature, type GeoLabel } from "./geocode";
 
 export type LocationHit = {
   id: string;
@@ -25,64 +25,26 @@ type MTFeature = {
 };
 
 function parseMTFeature(f: MTFeature): LocationHit {
-  const context = f.context || [];
-  const types = f.place_type || [];
+  // Same reading of MapTiler's place hierarchy as the pin's reverse geocoding,
+  // so a searched place and a dropped pin get the same council and province.
+  const label = labelFromFeature(f);
 
-  let suburb: string | null = null;
-  let municipality: string | null = null;
-  let region: string | null = null;
-
-  for (const c of context) {
-    const id = c.id || "";
-    if (
-      !suburb &&
-      (id.startsWith("neighbourhood") ||
-        id.startsWith("locality") ||
-        id.startsWith("suburb"))
-    ) {
-      suburb = c.text;
-    }
-    if (
-      !municipality &&
-      (id.startsWith("municipality") ||
-        id.startsWith("place") ||
-        id.startsWith("joint_municipality"))
-    ) {
-      municipality = c.text;
-    }
-    if (!region && (id.startsWith("region") || id.startsWith("subregion"))) {
-      region = c.text;
-    }
-  }
-
-  const street = f.text || "";
-  const isAddress = types.includes("address");
+  const isAddress = (f.place_type || []).includes("address");
   const primary =
-    isAddress && f.address ? `${f.address} ${street}` : street || f.place_name;
+    isAddress && f.address ? `${f.address} ${f.text}` : f.text || f.place_name;
 
-  const secondaryParts: string[] = [];
-  if (suburb && suburb !== primary) secondaryParts.push(suburb);
-  if (
-    municipality &&
-    municipality !== suburb &&
-    municipality !== primary
-  )
-    secondaryParts.push(municipality);
-  if (region && region !== municipality) secondaryParts.push(region);
+  const secondaryParts = [label.suburb, label.municipality, label.province].filter(
+    (part, i, all): part is string =>
+      !!part && part !== primary && all.indexOf(part) === i
+  );
 
   return {
     id: `mt-${f.id}`,
     primary,
     secondary: secondaryParts.join(", "),
-    displayName: `${primary}${
-      secondaryParts.length ? ", " + secondaryParts.join(", ") : ""
-    }`,
+    displayName: [primary, ...secondaryParts].join(", "),
     coords: { lat: f.center[1], lng: f.center[0] },
-    label: {
-      suburb: suburb || (isAddress ? null : street) || null,
-      municipality: municipality || null,
-      province: region || null,
-    },
+    label,
   };
 }
 
@@ -99,20 +61,16 @@ async function searchMapTiler(
     `&country=za` +
     `&types=address,poi,place,locality,neighbourhood,street` +
     `&autocomplete=true` +
-    `&limit=15` +
+    // MapTiler rejects the whole request (HTTP 400) if limit is above 10.
+    `&limit=10` +
     `&language=en`;
 
   const res = await fetch(url, { signal });
   if (!res.ok) return [];
   const data = (await res.json()) as { features?: MTFeature[] };
-  const hits = (data.features || []).map(parseMTFeature);
-
-  // Address-type results first, then everything else, both kept in order.
-  return hits.sort((a, b) => {
-    const aAddr = a.id.includes("address") || a.id.includes("street") ? 0 : 1;
-    const bAddr = b.id.includes("address") || b.id.includes("street") ? 0 : 1;
-    return aAddr - bAddr;
-  });
+  // Keep MapTiler's relevance order: it already puts the suburb or street the
+  // person typed first, ahead of look-alike street names elsewhere.
+  return (data.features || []).map(parseMTFeature);
 }
 
 // ---- Nominatim fallback ----
@@ -262,11 +220,13 @@ async function searchPhoton(
 
 // ---- Public ----
 
+// Drops rows that would look identical in the list (MapTiler often returns
+// several segments of the same street), keeping the first, most relevant one.
 function dedupe(hits: LocationHit[]): LocationHit[] {
   const seen = new Set<string>();
   const out: LocationHit[] = [];
   for (const h of hits) {
-    const key = `${h.primary.toLowerCase()}|${h.coords.lat.toFixed(3)}|${h.coords.lng.toFixed(3)}`;
+    const key = h.displayName.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(h);

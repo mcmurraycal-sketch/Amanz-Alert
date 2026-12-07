@@ -23,6 +23,8 @@ export default function LocationSearch({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  // The text put in the box by picking a result. It shouldn't start a new search.
+  const selectedRef = useRef<string | null>(null);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -42,6 +44,10 @@ export default function LocationSearch({
     if (trimmed.length < 2) {
       setResults([]);
       setOpen(false);
+      setLoading(false);
+      return;
+    }
+    if (query === selectedRef.current) {
       setLoading(false);
       return;
     }
@@ -69,6 +75,7 @@ export default function LocationSearch({
   }, [query]);
 
   const handleSelect = (hit: LocationHit) => {
+    selectedRef.current = hit.displayName;
     setQuery(hit.displayName);
     setOpen(false);
     onSelect(hit);
